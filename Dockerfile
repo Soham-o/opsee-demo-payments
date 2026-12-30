@@ -5,8 +5,8 @@ FROM ${BASE_IMAGE} AS build
 WORKDIR /build
 COPY requirements.txt .
 # Hash-checked wheels only, so no package runs its own install code.
-RUN python -m venv /opt/venv \
-    && /opt/venv/bin/pip install --no-cache-dir --disable-pip-version-check \
+RUN python -m venv --without-pip /opt/venv \
+    && pip --python /opt/venv/bin/python install --no-cache-dir --disable-pip-version-check \
        --require-hashes --only-binary :all: -r requirements.txt
 COPY src/payments /opt/app/payments
 
@@ -21,8 +21,9 @@ ENV APP_VERSION=${APP_VERSION} \
     PYTHONPATH=/opt/app \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
-# Fixed packages that are newer than the base image. The published digest records the result.
-RUN apk upgrade --no-cache
+# Install fixed packages that are newer than the base image, and remove pip, which a running
+# service does not need. The published digest records the exact result.
+RUN apk upgrade --no-cache && pip uninstall --yes --quiet --root-user-action ignore pip
 COPY --from=build /opt/venv /opt/venv
 COPY --from=build /opt/app /opt/app
 # Numeric, so Kubernetes can confirm that it is not root. The app writes nothing to disk.

@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   release-build:
-    uses: Soham-o/opsee-workflows/.github/workflows/release-build.yml@6c7b4b23070a4ffc24a5a0b8e60133a3127e106e
+    uses: Soham-o/opsee-workflows/.github/workflows/release-build.yml@4390ef46921bba33d44e9ac70981c13fc1fdf0c2
     # Upper limits. GitHub requires them here before a job inside the called workflow may use them.
     permissions:
       contents: read
