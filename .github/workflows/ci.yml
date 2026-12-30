@@ -14,9 +14,12 @@ concurrency:
 
 jobs:
   release-build:
-    uses: Soham-o/opsee-workflows/.github/workflows/release-build.yml@002668c8dab4840279fe32d12add2ff0e16c71e7
+    uses: Soham-o/opsee-workflows/.github/workflows/release-build.yml@c8b2ce45e0c3dd4b83e6c98bd2f4e2aa31c4a4e8
+    # Upper limits. GitHub requires them here before a job inside the called workflow may use them.
     permissions:
       contents: read
-      packages: write # an upper limit; only the publish job uses it, and pull requests never reach it
+      packages: write # used only by "Publish by digest"
+      id-token: write # used only by "Sign evidence", which runs no application code
+      attestations: write # used only by "Sign evidence"
     with:
       service: payments
