@@ -1,5 +1,5 @@
 # The base image is pinned by digest. Dependabot proposes updates; a person reviews them.
-ARG BASE_IMAGE=python:3.12.16-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+ARG BASE_IMAGE=python:3.12.16-alpine3.25@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
 
 FROM ${BASE_IMAGE} AS build
 WORKDIR /build
@@ -21,6 +21,8 @@ ENV APP_VERSION=${APP_VERSION} \
     PYTHONPATH=/opt/app \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
+# Fixed packages that are newer than the base image. The published digest records the result.
+RUN apk upgrade --no-cache
 COPY --from=build /opt/venv /opt/venv
 COPY --from=build /opt/app /opt/app
 # Numeric, so Kubernetes can confirm that it is not root. The app writes nothing to disk.
