@@ -29,6 +29,13 @@ Payments above 1,000,000 minor units are declined, so that both outcomes can be 
 
 Every service also has `/healthz`, `/readyz`, `/version` and `/metrics`.
 
+## What this repository proves
+
+- **No double payment.** Repeating a request with the same key returns the first result; reusing the key for other details is refused.
+- **The interface cannot drift silently.** A test compares the code with the published `openapi.json`, which `orders` uses as its contract.
+- **Hard limits.** The image runs without root and read-only, with 96 MB of memory.
+- **Failure on demand.** Errors, slowness and bad health can be switched on, so that OP.see's checks can be tested.
+
 ## Settings
 
 | Variable | Default | Meaning |
