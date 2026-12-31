@@ -85,6 +85,12 @@ def test_correlation_id_is_kept_when_safe_and_replaced_when_not() -> None:
     assert len(replaced.headers["X-Correlation-ID"]) == 36
 
 
+def test_metrics_include_the_memory_of_the_process() -> None:
+    lines = client().get("/metrics").text.splitlines()
+    value = next(x.split()[1] for x in lines if x.startswith("process_resident_memory_bytes "))
+    assert float(value) > 0
+
+
 def test_metrics_use_route_templates_not_ids() -> None:
     c = client()
     for i in range(3):

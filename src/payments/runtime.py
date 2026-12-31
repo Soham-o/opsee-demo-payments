@@ -21,7 +21,14 @@ from typing import Any
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
-from prometheus_client import CONTENT_TYPE_LATEST, CollectorRegistry, Counter, Gauge, Histogram
+from prometheus_client import (
+    CONTENT_TYPE_LATEST,
+    CollectorRegistry,
+    Counter,
+    Gauge,
+    Histogram,
+    ProcessCollector,
+)
 from prometheus_client.exposition import generate_latest
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -197,6 +204,7 @@ def create_base_app(settings: RuntimeSettings, *, title: str, lifespan: Any = No
     """An app with /healthz, /readyz, /version and /metrics, ready for business routes."""
     logger = configure_logging(settings.service)
     registry = CollectorRegistry()
+    ProcessCollector(registry=registry)  # memory, CPU and open files of this process
     requests = Counter(
         "http_requests_total", "HTTP requests", ["method", "route", "status"], registry=registry
     )
