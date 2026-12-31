@@ -1,6 +1,24 @@
 # opsee-demo-payments
 
+> **Part of the [OP.see platform](https://github.com/Soham-o/opsee).** OP.see decides whether a build may reach production, and keeps the proof.
+>
+> | Repository | Role |
+> |---|---|
+> | [opsee](https://github.com/Soham-o/opsee) | The control plane: checks evidence, applies the policy, asks people, deploys through Git, goes back |
+> | [opsee-workflows](https://github.com/Soham-o/opsee-workflows) | The one trusted build: test, scan, publish, sign |
+> | **opsee-demo-payments** (you are here) | Demo service: payments |
+> | [opsee-demo-orders](https://github.com/Soham-o/opsee-demo-orders) | Demo service: orders, calls payments |
+> | [opsee-gitops](https://github.com/Soham-o/opsee-gitops) | What should run in each environment. Argo CD follows it |
+
 A small demo service that OP.see releases, deploys and rolls back. It handles **synthetic data only** and has no sign-in, so it must not face the internet.
+
+```mermaid
+flowchart LR
+    code["This repository<br/>merge to main"] --> build["opsee-workflows<br/>test, scan, sign"] --> image["Signed image<br/>on GHCR"] --> opsee{"OP.see<br/>policy and approval"}
+    opsee -- "digest" --> gitops["opsee-gitops"] --> cluster["Argo CD<br/>dev, staging, prod-sim"]
+```
+
+At run time, `orders` calls `payments` over HTTP and nothing else.
 
 | Endpoint | Purpose |
 |---|---|
